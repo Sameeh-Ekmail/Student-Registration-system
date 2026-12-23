@@ -1,23 +1,36 @@
 import java.util.List;
 import java.util.Scanner;
 
-public class Main {
+/**
+ * Provides the console interface for the registration system.
+ */
+public final class Main {
 
-    private static final Scanner scanner = new Scanner(System.in);
+    /** Reads user input from the console. */
+    private static final Scanner SCANNER = new Scanner(System.in);
 
-    public static void main(String[] args) {
+    /**
+     * Prevents instances of this utility class.
+     */
+    private Main() {
+        // Utility class; not intended to be instantiated.
+    }
 
-        // Create managers
-        StudentManager studentManager = new StudentManager();
-        CourseManager courseManager = new CourseManager();
+    /**
+     * Starts the Student Course Registration System.
+     *
+     * @param args command-line arguments (not used)
+     */
+    public static void main(final String[] args) {
+        final StudentManager studentManager = new StudentManager();
+        final CourseManager courseManager = new CourseManager();
 
-        RegistrationManager registrationManager =
+        final RegistrationManager registrationManager =
                 new RegistrationManager(studentManager, courseManager);
 
         boolean running = true;
 
         while (running) {
-
             System.out.println("\n==================================");
             System.out.println(" Student Course Registration System");
             System.out.println("==================================");
@@ -29,80 +42,91 @@ public class Main {
             System.out.println("0. Exit");
             System.out.print("Enter your choice: ");
 
-            String choice = scanner.nextLine().trim();
+            final String choice = SCANNER.nextLine().trim();
 
             switch (choice) {
-
                 case "1":
                     addStudent(studentManager);
                     break;
-
                 case "2":
                     addCourse(courseManager);
                     break;
-
                 case "3":
                     displayAvailableCourses(courseManager);
                     break;
-
                 case "4":
                     registerStudent(registrationManager);
                     break;
-
                 case "5":
-                    displayRegisteredCourses(registrationManager, studentManager);
+                    displayRegisteredCourses(
+                            registrationManager, studentManager);
                     break;
-
                 case "0":
                     running = false;
-                    System.out.println("Thank you for using the system!");
+                    System.out.println(
+                            "Thank you for using the system!");
                     break;
-
                 default:
-                    System.out.println("Invalid choice. Please try again.");
+                    System.out.println(
+                            "Invalid choice. Please try again.");
             }
         }
 
-        scanner.close();
+        SCANNER.close();
     }
 
-    private static void addStudent(StudentManager manager) {
-
+    /**
+     * Reads student details and attempts to add the student.
+     *
+     * @param manager the student manager
+     */
+    private static void addStudent(final StudentManager manager) {
         System.out.print("Enter Student ID: ");
-        String studentId = scanner.nextLine().trim();
+        final String studentId = SCANNER.nextLine().trim();
 
         System.out.print("Enter Student Name: ");
-        String name = scanner.nextLine().trim();
+        final String name = SCANNER.nextLine().trim();
 
-        Student student = new Student(studentId, name);
+        final Student student = new Student(studentId, name);
 
         if (manager.addStudent(student)) {
             System.out.println("Student added successfully!");
         } else {
-            System.out.println("Failed to add student. Check the information or ID.");
+            System.out.println(
+                    "Failed to add student. Check the information or ID.");
         }
     }
 
-    private static void addCourse(CourseManager manager) {
-
+    /**
+     * Reads course details and attempts to add the course.
+     *
+     * @param manager the course manager
+     */
+    private static void addCourse(final CourseManager manager) {
         System.out.print("Enter Course ID: ");
-        String courseId = scanner.nextLine().trim();
+        final String courseId = SCANNER.nextLine().trim();
 
         System.out.print("Enter Course Name: ");
-        String courseName = scanner.nextLine().trim();
+        final String courseName = SCANNER.nextLine().trim();
 
-        Course course = new Course(courseId, courseName);
+        final Course course = new Course(courseId, courseName);
 
         if (manager.addCourse(course)) {
             System.out.println("Course added successfully!");
         } else {
-            System.out.println("Failed to add course. Check the information or ID.");
+            System.out.println(
+                    "Failed to add course. Check the information or ID.");
         }
     }
 
-    private static void displayAvailableCourses(CourseManager manager) {
-
-        List<Course> courses = manager.getAvailableCourses();
+    /**
+     * Displays all courses that are currently available.
+     *
+     * @param manager the course manager
+     */
+    private static void displayAvailableCourses(
+            final CourseManager manager) {
+        final List<Course> courses = manager.getAvailableCourses();
 
         if (courses.isEmpty()) {
             System.out.println("No available courses found.");
@@ -111,52 +135,63 @@ public class Main {
 
         System.out.println("\nAvailable Courses:");
 
-        for (Course course : courses) {
+        for (final Course course : courses) {
             System.out.println(course);
         }
     }
 
-    private static void registerStudent(RegistrationManager manager) {
-
+    /**
+     * Reads student and course IDs and attempts a registration.
+     *
+     * @param manager the registration manager
+     */
+    private static void registerStudent(
+            final RegistrationManager manager) {
         System.out.print("Enter Student ID: ");
-        String studentId = scanner.nextLine().trim();
+        final String studentId = SCANNER.nextLine().trim();
 
         System.out.print("Enter Course ID: ");
-        String courseId = scanner.nextLine().trim();
+        final String courseId = SCANNER.nextLine().trim();
 
         if (manager.registerStudent(studentId, courseId)) {
-            System.out.println("Registration completed successfully!");
+            System.out.println(
+                    "Registration completed successfully!");
         } else {
             System.out.println(
                     "Registration failed. Student or course may not exist, "
-                    + "or the student is already registered."
-            );
+                    + "or the student is already registered.");
         }
     }
 
+    /**
+     * Displays the courses registered by a selected student.
+     *
+     * @param registrationManager manager used to retrieve registrations
+     * @param studentManager manager used to verify the student
+     */
     private static void displayRegisteredCourses(
-            RegistrationManager registrationManager,
-            StudentManager studentManager) {
-
+            final RegistrationManager registrationManager,
+            final StudentManager studentManager) {
         System.out.print("Enter Student ID: ");
-        String studentId = scanner.nextLine().trim();
+        final String studentId = SCANNER.nextLine().trim();
 
         if (studentManager.findStudentById(studentId) == null) {
             System.out.println("Student not found.");
             return;
         }
 
-        List<Course> courses =
+        final List<Course> courses =
                 registrationManager.getRegisteredCourses(studentId);
 
         if (courses.isEmpty()) {
-            System.out.println("This student has no registered courses.");
+            System.out.println(
+                    "This student has no registered courses.");
             return;
         }
 
         System.out.println("\nRegistered Courses:");
 
-        for (Course course : courses) {
+        for (final Course course : courses) {
             System.out.println(course);
         }
     }
