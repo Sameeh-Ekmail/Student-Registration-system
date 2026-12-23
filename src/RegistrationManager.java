@@ -1,84 +1,95 @@
 import java.util.ArrayList;
 import java.util.List;
 
-public class RegistrationManager {
+/**
+ * Handles student registrations in available courses.
+ */
+public final class RegistrationManager {
 
-    private List<Registration> registrations;
+    /** All registrations created in the system. */
+    private final List<Registration> registrations = new ArrayList<>();
 
-    private StudentManager studentManager;
-    private CourseManager courseManager;
+    /** Manager used to look up students. */
+    private final StudentManager studentManager;
 
+    /** Manager used to look up courses. */
+    private final CourseManager courseManager;
 
+    /**
+     * Creates a registration manager using the supplied managers.
+     *
+     * @param studentManagerValue manager used to find students
+     * @param courseManagerValue manager used to find courses
+     */
     public RegistrationManager(
-            StudentManager studentManager,
-            CourseManager courseManager) {
-
-        this.studentManager = studentManager;
-        this.courseManager = courseManager;
-        this.registrations = new ArrayList<>();
+            final StudentManager studentManagerValue,
+            final CourseManager courseManagerValue) {
+        this.studentManager = studentManagerValue;
+        this.courseManager = courseManagerValue;
     }
 
-
+    /**
+     * Registers a student in a course if both exist, the course is
+     * available, and the student is not already registered in it.
+     *
+     * @param studentIdValue the identifier of the student
+     * @param courseIdValue the identifier of the course
+     * @return true if registration succeeds; otherwise false
+     */
     public boolean registerStudent(
-            String studentId,
-            String courseId) {
-
-        if (studentId == null || courseId == null) {
+            final String studentIdValue,
+            final String courseIdValue) {
+        if (studentIdValue == null || courseIdValue == null) {
             return false;
         }
 
-        // Check if student exists
-        Student student =
-                studentManager.findStudentById(studentId);
+        final Student studentValue =
+                studentManager.findStudentById(studentIdValue);
 
-        if (student == null) {
+        if (studentValue == null) {
             return false;
         }
 
+        final Course courseValue =
+                courseManager.findCourseById(courseIdValue);
 
-        Course course =
-                courseManager.findCourseById(courseId);
-
-        if (course == null || !course.isAvailable()) {
+        if (courseValue == null || !courseValue.isAvailable()) {
             return false;
         }
 
-        // Prevent duplicate 
-        for (Registration registration : registrations) {
-
-            if (registration.getStudent().getStudentId()
-                    .equals(studentId)
-                    && registration.getCourse().getCourseId()
-                    .equals(courseId)) {
-
+        for (final Registration registrationValue : registrations) {
+            if (registrationValue.getStudent().getStudentId()
+                    .equals(studentIdValue)
+                    && registrationValue.getCourse().getCourseId()
+                    .equals(courseIdValue)) {
                 return false;
             }
         }
 
+        final Registration registrationValue =
+                new Registration(studentValue, courseValue);
 
-        Registration registration =
-                new Registration(student, course);
-
-        registrations.add(registration);
-
+        registrations.add(registrationValue);
         return true;
     }
 
-    // Display registered courses for a student
-    public List<Course> getRegisteredCourses(String studentId) {
+    /**
+     * Returns the courses registered by the specified student.
+     *
+     * @param studentIdValue the identifier of the student
+     * @return a list of courses registered by that student
+     */
+    public List<Course> getRegisteredCourses(final String studentIdValue) {
+        final List<Course> registeredCourses = new ArrayList<>();
 
-        List<Course> registeredCourses = new ArrayList<>();
-
-        if (studentId == null) {
+        if (studentIdValue == null) {
             return registeredCourses;
         }
 
-        for (Registration registration : registrations) {
-
-            if (registration.getStudent().getStudentId()
-                    .equals(studentId)) {
-
-                registeredCourses.add(registration.getCourse());
+        for (final Registration registrationValue : registrations) {
+            if (registrationValue.getStudent().getStudentId()
+                    .equals(studentIdValue)) {
+                registeredCourses.add(registrationValue.getCourse());
             }
         }
 
